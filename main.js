@@ -9,14 +9,19 @@ const CHANNELS = [
   { id: "rocade", name: "Rocade", play: "https://playrocade.com", code: "https://github.com/Tofaluu/rocade",
     tile: el => new Rocade(el, { cell: 48 * unit(), plate: [4, 1], walls: 3, seed: 11, html: "<b>ROCADE</b>" }),
     banner: el => new Rocade(el, { cell: (tall.matches ? 118 : 110) * unit(), plate: tall.matches ? [5, 5] : [9, 4], walls: 9, seed: 5,
-      html: `<h2 id="ch-title">ROCADE</h2><p>A sliding-robot puzzle game, played alone or live against friends.</p>
-             <p class="tech">Unity, C#, ASP.NET Core, SignalR, PostgreSQL</p>` }) },
-  { name: "Study Notebook AI", cls: "t-study" },
-  { name: "Agent Factory", cls: "t-agent" },
-  { name: "VillageSim", cls: "t-village" },
-  { name: "TrackMarket", cls: "t-track" },
+      html: `<h2 id="ch-title">ROCADE</h2><p>A sliding-robot puzzle game in Unity and C#</p>` }) },
+  { name: "Study Notebook AI", cls: "t-study", art: `<path d="M52 84h150v140H52z" fill="#fffdf4"/><path d="M70 108h112M70 130h40M154 130h28M70 152h112M70 174h84" stroke="#b9cfd0" stroke-width="7"/>
+      <path d="M114 130h36" stroke="#0a7f8b" stroke-width="7"/><path d="M114 139h36" stroke="#0a7f8b" stroke-width="3"/><path d="M222 98h112v76H222v-32l-16-10 16-10z" fill="#ffd65c"/><path d="M240 120h76M240 137h76M240 154h46" stroke="#a87b12" stroke-width="7"/>` },
+  { name: "Agent Factory", cls: "t-agent", art: [["#58d38c", 210], ["#ffc24d", 120], ["#58d38c", 168], ["#6fb6ff", 74]].map(([c, w], i) =>
+      `<g transform="translate(60 ${86 + i * 27})"><circle cx="7" cy="7" r="7" fill="${c}"/><path d="M28 7h236" stroke="#fff" stroke-opacity=".13" stroke-width="12"/><path class="run" d="M28 7h${w}" stroke="${c}" stroke-width="12"/></g>`).join("") },
+  { name: "VillageSim", cls: "t-village", art: `<circle cx="312" cy="66" r="17" fill="#ffe9bd"/><path d="M0 160q70-34 150-12t234-16v75H0z" fill="#46395c"/>
+      <path d="M58 182v-34l30-26 30 26v34zM150 188v-46l38-32 38 32v46zM258 184v-32l28-24 28 24v32z" fill="#2c2440"/><path d="M80 154h14v14H80zM168 148h14v14h-14zM196 148h14v14h-14zM280 158h13v13h-13z" fill="#ffc766"/>
+      <path d="M0 182q100-10 200 2t184-6v29H0z" fill="#1d1930"/>` },
+  { name: "TrackMarket", cls: "t-track", art: `<path d="M44 100h296M44 134h296M44 168h296" stroke="#fff" stroke-opacity=".13" stroke-width="2"/><path d="M44 170l34-16 30 8 36-34 32 14 38-30 34 10 40-28 52-10v94H44z" fill="#7df0a0" fill-opacity=".2"/>
+      <path d="M44 170l34-16 30 8 36-34 32 14 38-30 34 10 40-28 52-10" fill="none" stroke="#8df5ab" stroke-width="6" stroke-linejoin="round"/><circle cx="340" cy="84" r="8" fill="#fff"/>` },
   { name: "About Me", cls: "t-about", html: "<span>Thomas Liu<small>CS at Waterloo</small></span>" },
-  { name: "Resume", cls: "t-resume" }
+  { name: "Resume", cls: "t-resume", art: `<path d="M56 46h62l22 22v96H56z" fill="#fff" stroke="#a9adb3" stroke-width="5" stroke-linejoin="round"/><path d="M118 46v22h22" fill="none" stroke="#a9adb3" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M72 88h34" stroke="#27aeea" stroke-width="7"/><path d="M72 108h52M72 124h52M72 140h36" stroke="#c9ccd1" stroke-width="6"/>` }
 ];
 
 /* ---------- shapes ---------- */
@@ -54,7 +59,7 @@ function buildGrid() {
       const b = document.createElement("button");
       b.type = "button"; b.className = "tile"; b.dataset.label = ch.name; b.setAttribute("aria-label", ch.name);
       if (!ch.id) { b.dataset.soon = ""; b.setAttribute("aria-label", ch.name + ", not built yet"); }
-      b.innerHTML = `<span class="art ${ch.id ? "" : "plain " + ch.cls}">${ch.id ? "" : ch.html || ch.name}</span>${frame}`;
+      b.innerHTML = `<span class="art ${ch.id ? "" : "plain " + ch.cls}">${ch.id ? "" : (ch.art ? `<svg viewBox="0 0 384 207" aria-hidden="true">${ch.art}</svg>` : "") + (ch.html || `<span>${ch.name}</span>`)}</span>${frame}`;
       li.append(b); ch.el = b;
     } else { li.setAttribute("aria-hidden", "true"); li.innerHTML = `<span class="tile empty"><span class="art"></span>${frame}</span>`; }
     grid.append(li);
@@ -93,7 +98,7 @@ addEventListener("resize", () => {
   resizing = setTimeout(() => {
     if (wasTall !== tall.matches) { wasTall = tall.matches; turn(0); }
     buildGrid();
-    if (current) { anims.forEach(a => a.cancel()); anims = []; world.style.opacity = 0; cover.textContent = ""; fillBanner(current); }
+    if (current) { anims.forEach(a => a.cancel()); anims = []; world.style.opacity = 0; cover.textContent = ""; fillBanner(current); settle(current); }
   }, 150);
 });
 
@@ -162,8 +167,10 @@ function fillBanner(ch) {
   const el = $("#banner").appendChild(document.createElement("div"));
   el.className = "rocade";
   ch.show = ch.banner(el);
-  ch.show.play();
+  if (!still.matches) ch.show.clear();
 }
+// Like the Wii, the empty screen opens first and what is on it appears after.
+function settle(ch) { channel.classList.add("in"); ch.show.play(); }
 function zoom(ch) {
   const t = ch.el.getBoundingClientRect(), c = { x: channel.offsetLeft, y: channel.offsetTop, w: channel.offsetWidth, h: channel.offsetHeight };
   const Z = c.w / t.width, C = [c.x + c.w / 2, c.y + c.h / 2], T = [t.left + t.width / 2, t.top + t.height / 2];
@@ -177,6 +184,8 @@ function zoom(ch) {
   const o = { duration: 450, fill: "both" };
   if (still.matches) return [world.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "both" }), channel.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180, fill: "both" })];
   const copy = ch.el.querySelector(".art").cloneNode(true);       // the chosen tile stays lit while the rest goes dark
+  const from = ch.el.querySelector("canvas");
+  if (from) copy.querySelector("canvas").getContext("2d").drawImage(from, 0, 0);
   copy.style.cssText = `position:absolute;width:${t.width}px;height:${t.height}px`;
   cover.replaceChildren(copy);
   return [
@@ -199,6 +208,7 @@ function open(ch, instant) {
     ch.live.stop();
     channel.style.visibility = "";
     anims = zoom(ch);
+    if (instant || still.matches) settle(ch); else anims[0].finished.then(() => current === ch && settle(ch), () => {});
     if (instant) anims.forEach(a => a.finish());
     $("#start").focus({ preventScroll: true, focusVisible: byKey });
   }, instant || still.matches ? 0 : 130);
@@ -207,6 +217,7 @@ async function close() {
   if (!current) return;
   const ch = current, run = anims;
   current = null; sound("back");
+  channel.classList.remove("in");
   run.forEach(a => a.reverse());
   await Promise.all(run.map(a => a.finished)).catch(() => {});
   if (current) return;
