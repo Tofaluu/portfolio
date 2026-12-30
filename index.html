@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thomas Liu</title>
+<meta name="description" content="Thomas Liu, computer science student at the University of Waterloo. Projects, resume and contact.">
+<meta name="theme-color" content="#ebebeb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='13' width='58' height='38' rx='9' fill='%23fff' stroke='%2327aeea' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script src="rocade.js" defer></script>
+<script src="main.js" defer></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+  <clipPath id="tile-clip" clipPathUnits="objectBoundingBox"><path id="tile-clip-path"/></clipPath>
+</defs></svg>
+
+<main id="world">
+  <h1 class="sr">Thomas Liu, software engineering portfolio</h1>
+  <div id="pages">
+    <ul id="grid" aria-label="Channels"></ul>
+    <div id="readout">
+      <p id="name">Thomas Liu</p>
+      <svg class="clock" viewBox="0 0 320 84" role="img" aria-label="Clock"></svg>
+      <svg class="clock second" viewBox="0 0 320 84" aria-hidden="true"></svg>
+    </div>
+  </div>
+
+  <footer id="bar">
+    <svg id="bar-art" aria-hidden="true"></svg>
+    <a class="round" id="github" href="https://github.com/Tofaluu" target="_blank" rel="noopener" data-label="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.5 3 12l5.5 5.5M15.5 6.5 21 12l-5.5 5.5"/></svg><span>GitHub</span>
+    </a>
+    <button id="sound" type="button" aria-pressed="false" data-label="Sound: off">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path class="spk" d="M7 15h7l9-8v26l-9-8H7z"/><path class="on" d="M28 14q4 6 0 12M32 10q7 10 0 20"/><path class="off" d="m28 16 8 8m0-8-8 8"/></svg>
+    </button>
+    <p id="date"></p>
+    <button class="round" id="contact" type="button" data-label="Contact" data-soon>
+      <svg viewBox="0 0 100 66" aria-hidden="true"><path d="M5 0h90a5 5 0 0 1 5 5v4L50 35 0 9V5a5 5 0 0 1 5-5zM0 18l50 26 50-26v43a5 5 0 0 1-5 5H5a5 5 0 0 1-5-5z"/></svg>
+      <span class="sr">Contact</span>
+    </button>
+  </footer>
+
+  <button class="arrow" id="prev" type="button" aria-label="Previous page" hidden><svg viewBox="0 0 54 100"><path d="M52 2Q40 50 52 98L2 50z"/></svg></button>
+  <button class="arrow" id="next" type="button" aria-label="Next page"><svg viewBox="0 0 54 100"><path d="M2 2Q14 50 2 98L52 50z"/></svg></button>
+  <div id="tip" aria-hidden="true"></div>
+</main>
+
+<div id="cover" aria-hidden="true"></div>
+
+<section id="channel" role="dialog" aria-modal="true" aria-labelledby="ch-title" hidden>
+  <div id="banner"></div>
+  <div id="strip">
+    <button class="pill" id="menu" type="button"><span>Menu</span></button>
+    <a class="pill" id="code" target="_blank" rel="noopener"><span>Code</span></a>
+    <a class="pill" id="start" target="_blank" rel="noopener"><span>Play</span></a>
+  </div>
+</section>
+
+<noscript><p style="position:fixed;inset:0;margin:0;padding:2em;background:#ebebeb;font:18px sans-serif">
+  Thomas Liu. <a href="https://github.com/Tofaluu">GitHub</a>, <a href="https://www.linkedin.com/in/thomasliu2005/">LinkedIn</a>,
+  <a href="https://playrocade.com">Rocade</a></p></noscript>
+</body>
+</html>
