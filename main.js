@@ -15,13 +15,18 @@ const CHANNELS = [
     cls: "t-study", art: `<g class="opens"><path d="M52 84h134v140H52z" fill="#fdfdfb"/><path d="M68 107h70" stroke="#1b1f27" stroke-width="8"/><path d="M68 131h102M68 151h102M68 171h64" stroke="#c9cfcc" stroke-width="7"/></g>
       <path d="M52 84h134v140H52z" fill="#fdfdfb"/><path d="M68 107h86" stroke="#1b1f27" stroke-width="8"/><path d="M68 131h102M68 151h26M148 151h22M68 171h102M68 191h64" stroke="#c9cfcc" stroke-width="7"/>
       <path class="lit" d="M97 142h48v21H97z" fill="#126e61" fill-opacity=".25"/><path d="M101 151h40" stroke="#1b1f27" stroke-width="7"/><path d="M101 160h40" stroke="#126e61" stroke-width="3.500"/>` },
-  { name: "Agent Factory", cls: "t-agent", art: [["#58d38c", 210], ["#ffc24d", 120], ["#58d38c", 168], ["#6fb6ff", 74]].map(([c, w], i) =>
-      `<g transform="translate(60 ${86 + i * 27})"><circle cx="7" cy="7" r="7" fill="${c}"/><path d="M28 7h236" stroke="#fff" stroke-opacity=".13" stroke-width="12"/><path class="run" d="M28 7h${w}" stroke="${c}" stroke-width="12"/></g>`).join("") },
-  { name: "VillageSim", cls: "t-village", art: `<circle cx="312" cy="66" r="17" fill="#ffe9bd"/><path d="M0 160q70-34 150-12t234-16v75H0z" fill="#46395c"/>
-      <path d="M58 182v-34l30-26 30 26v34zM150 188v-46l38-32 38 32v46zM258 184v-32l28-24 28 24v32z" fill="#2c2440"/><path d="M80 154h14v14H80zM168 148h14v14h-14zM196 148h14v14h-14zM280 158h13v13h-13z" fill="#ffc766"/>
-      <path d="M0 182q100-10 200 2t184-6v29H0z" fill="#1d1930"/>` },
-  { name: "TrackMarket", cls: "t-track", art: `<path d="M44 100h296M44 134h296M44 168h296" stroke="#fff" stroke-opacity=".13" stroke-width="2"/><path d="M44 170l34-16 30 8 36-34 32 14 38-30 34 10 40-28 52-10v94H44z" fill="#7df0a0" fill-opacity=".2"/>
-      <path d="M44 170l34-16 30 8 36-34 32 14 38-30 34 10 40-28 52-10" fill="none" stroke="#8df5ab" stroke-width="6" stroke-linejoin="round"/><circle cx="340" cy="84" r="8" fill="#fff"/>` },
+  { id: "agents", name: "Agent Factory", start: "Demo", play: "https://tofaluu.github.io/Agent-Factory/", code: "https://github.com/Tofaluu/Agent-Factory",
+    banner: el => new AgentFactory(el, { unit: unit(), tall: tall.matches }),
+    cls: "t-agent", art: [[60, 324, "tbrtbtrtbt"], [92, 232, "btrbtb"], [60, 296, "rtbtrbtbr"], [92, 324, "tbtrbtr"]].map(([x, end, kinds], i) => {
+      const w = (end - x) / kinds.length, c = { t: "#5590cc", b: "#aba232", r: "#bd5210" };
+      return `<path d="M${x} ${93 + i * 27}H324" stroke="#303833" stroke-width="2"/>` + [...kinds].map((k, n) => `<path d="M${(x + n * w).toFixed(1)} ${93 + i * 27}h${(w - 2.5).toFixed(1)}" stroke="${c[k]}" stroke-width="15"/>`).join("");
+    }).join("") + `<g class="run"><path d="M56 78h300v110H56z" fill="#1a1f1c"/><path d="M56 76v114" stroke="#e6ebe6" stroke-width="4"/></g>` },
+  { id: "village", name: "VillageSim", code: "https://github.com/Tofaluu/village-sim",
+    banner: el => new VillageSim(el, { unit: unit(), tall: tall.matches }),
+    cls: "t-village", html: `<img src="media/village-day-small.webp" alt="" draggable="false"><img class="dusk" src="media/village-evening-small.webp" alt="" draggable="false"><span>VillageSim</span>` },
+  { id: "market", name: "TrackMarket", start: "Open", play: "https://trackmarket.dev", code: "https://github.com/Tofaluu/track-market",
+    banner: el => new TrackMarket(el, { unit: unit(), tall: tall.matches }),
+    cls: "t-track", art: `<path d="M44 92h296M44 130h296M44 168h296" stroke="#fff" stroke-opacity=".1" stroke-width="2"/><path class="draw" pathLength="100" d="M44 178l22 0 16 12 22-20 20-34 22-30 24 4 22-14 22 6 24 14 20-12 24 10 24-4 24 6" fill="none" stroke="#38c785" stroke-width="6" stroke-linejoin="round"/>` },
   { name: "About Me", cls: "t-about", html: "<span>Thomas Liu<small>CS at Waterloo</small></span>" },
   { name: "Resume", cls: "t-resume", art: `<path d="M56 46h62l22 22v96H56z" fill="#fff" stroke="#a9adb3" stroke-width="5" stroke-linejoin="round"/><path d="M118 46v22h22" fill="none" stroke="#a9adb3" stroke-width="5" stroke-linejoin="round"/>
       <path d="M72 88h34" stroke="#27aeea" stroke-width="7"/><path d="M72 108h52M72 124h52M72 140h36" stroke="#c9ccd1" stroke-width="6"/>` }
@@ -205,7 +210,7 @@ function open(ch, instant) {
   hideTip(); if (!instant) sound("open");
   document.body.classList.add("away");
   world.inert = true;
-  $("#code").href = ch.code; $("#start").href = ch.play; $("#start span").textContent = ch.start || "Play";
+  $("#code").href = ch.code; $("#start").hidden = !ch.play; if (ch.play) $("#start").href = ch.play; $("#start span").textContent = ch.start || "Play";
   channel.style.visibility = "hidden"; channel.hidden = false;    // built during the pause, so the zoom starts clean
   fillBanner(ch);
   setTimeout(() => {
@@ -215,7 +220,7 @@ function open(ch, instant) {
     anims = zoom(ch);
     if (instant || still.matches) settle(ch); else anims[0].finished.then(() => current === ch && settle(ch), () => {});
     if (instant) anims.forEach(a => a.finish());
-    $("#start").focus({ preventScroll: true, focusVisible: byKey });
+    $(ch.play ? "#start" : "#code").focus({ preventScroll: true, focusVisible: byKey });
   }, instant || still.matches ? 0 : 130);
 }
 async function close() {
@@ -252,8 +257,8 @@ addEventListener("keydown", e => {
   byKey = true;
   if (e.key === "Escape" && current) return leave();
   if (current && e.key === "Tab") {
-    const f = [$("#menu"), $("#code"), $("#start")], i = f.indexOf(document.activeElement);
-    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + 3) % 3].focus(); return;
+    const f = [$("#menu"), $("#code"), $("#start")].filter(b => !b.hidden), n = f.length, i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + n) % n].focus(); return;
   }
   const n = tall.matches ? 2 : 4, d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
   if (!d || current) return;
