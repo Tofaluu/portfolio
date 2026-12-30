@@ -75,9 +75,9 @@ window.Rocade = class {
       this.blocked = Array.from({ length: n }, (_, i) => { const x = i % cols, y = i / cols | 0; return [y === 0, x === cols - 1, y === rows - 1, x === 0]; });
       this.bars = this.makeWalls(this.walls);
       const at = [];
-      while (at.length < 4) { const k = this.rnd(n); if (!this.inPlate(k % cols, k / cols | 0) && !at.includes(k)) at.push(k); }
+      while (at.length < 4) { const k = this.rnd(n); if (!this.inPlate(k % cols, k / cols | 0) && !at.includes(k) && !this.nooks.has(k)) at.push(k); }
       const found = this.solve(at);
-      if (!found && tries < 20) continue;
+      if (!found && tries < 60) continue;
       Object.assign(this, found ?? { goal: at[0], moves: [] });
       this.first = at;
       this.bots = at.map((k, i) => ({ i, x: k % cols + .5, y: (k / cols | 0) + .5, k, look: [0, 0], blink: this.t + rand(1.5, 5), popped: this.t + POP_GAP * i,
@@ -89,20 +89,39 @@ window.Rocade = class {
     this.paint();
   }
 
-  // L-shaped corners, like the real boards, kept apart so none of them closes off a square.
+  // L-shaped corners, like the real boards, kept apart so none of them closes off a square. On an edge row the edge is
+  // one of the two sides. Targets only go inside these: walled one way on each axis, so no robot can slide across one.
   makeWalls(n) {
     const out = [], used = [];
-    for (let tries = 0; out.length < n * 2 && tries < 400; tries++) {
-      const x = 1 + this.rnd(this.cols - 2), y = this.rnd(this.rows), v = this.rnd(2) * 2, s = 1 + this.rnd(2) * 2;
-      if (this.inPlate(x, y) || (v === 0 && y === 0) || (v === 2 && y === this.rows - 1) || used.some(u => abs(u[0] - x) < 2 && abs(u[1] - y) < 2)) continue;
+    this.nooks = new Set();
+    for (let tries = 0; used.length < n && tries < 400; tries++) {
+      const x = 1 + this.rnd(this.cols - 2), y = this.rnd(this.rows), edge = y === 0 || y === this.rows - 1, v = edge ? (y && 2) : this.rnd(2) * 2, s = 1 + this.rnd(2) * 2;
+      if (this.inPlate(x, y) || used.some(u => abs(u[0] - x) < 2 && abs(u[1] - y) < 2)) continue;
       const dy = v === 0 ? -1 : 1, dx = s === 1 ? 1 : -1;
       if (this.inPlate(x, y + dy) || this.inPlate(x + dx, y)) continue;
-      used.push([x, y]);
-      this.blocked[y * this.cols + x][v] = this.blocked[(y + dy) * this.cols + x][2 - v] = true;
-      this.blocked[y * this.cols + x][s] = this.blocked[y * this.cols + x + dx][4 - s] = true;
-      out.push([x + .5, v === 0 ? y : y + 1, 1 + WALL, WALL], [s === 1 ? x + 1 : x, y + .5, WALL, 1 + WALL]);
+      const full = (x, y) => this.blocked[y * this.cols + x].filter(Boolean).length > 1;
+      if (full(x + dx, y) || (!edge && full(x, y + dy))) continue;
+      const k = y * this.cols + x, wall = on => {
+        if (!edge) this.blocked[k][v] = this.blocked[k + dy * this.cols][2 - v] = on;
+        this.blocked[k][s] = this.blocked[k + dx][4 - s] = on;
+      };
+      wall(true);
+      if (!this.joined()) { wall(false); continue; }
+      used.push([x, y]); this.nooks.add(k);
+      if (!edge) out.push([x + .5, v === 0 ? y : y + 1, 1 + WALL, WALL]);
+      out.push([s === 1 ? x + 1 : x, y + .5, WALL, 1 + WALL]);
     }
     return out;
+  }
+
+  // Whether every square can still be walked to from every other, so no robot is shut in.
+  joined() {
+    const { cols, rows } = this, seen = new Set([0]);
+    for (const k of seen) DIRS.forEach(([dx, dy], d) => {
+      const n = k + dx + dy * cols;
+      if (!this.blocked[k][d] && !this.inPlate(n % cols, n / cols | 0)) seen.add(n);
+    });
+    return seen.size === cols * rows - this.plate[0] * this.plate[1];
   }
 
   slide(at, i, d) {
@@ -127,12 +146,13 @@ window.Rocade = class {
         seen.add(key);
         const node = { at, from, move: [i, d], depth };
         next.push(node);
-        if (!first.has(i + ":" + k)) { first.add(i + ":" + k); ends.push(node); }
+        if (!first.has(i + ":" + k)) { first.add(i + ":" + k); if (this.nooks.has(k)) ends.push(node); }
       }
       level = next;
     }
     const path = n => { const m = []; for (; n.move; n = n.from) m.unshift(n.move); return m; };
-    const all = ends.filter(n => n.depth > 2 || (n.depth > 1 && this.cols < 12)).map(n => ({ goal: n.at[n.move[0]], moves: path(n) }));
+    const all = ends.filter(n => n.depth > 2 || (n.depth > 1 && this.cols < 12)).map(n => ({ goal: n.at[n.move[0]], moves: path(n), n }))
+      .filter(s => { for (let n = s.n.from; n; n = n.from) if (n.at.includes(s.goal)) return false; return true; });  // nobody else stops there first
     const team = all.filter(s => new Set(s.moves.map(m => m[0])).size > 1), from = team.length && this.rnd(3) ? team : all;
     return from[this.rnd(from.length || 1)];
   }
