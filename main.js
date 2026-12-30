@@ -10,8 +10,11 @@ const CHANNELS = [
     tile: el => new Rocade(el, { cell: 48 * unit(), plate: [4, 1], walls: 3, seed: 11, html: "<b>ROCADE</b>" }),
     banner: el => new Rocade(el, { cell: (tall.matches ? 118 : 110) * unit(), plate: tall.matches ? [5, 5] : [9, 4], walls: 9, seed: 5,
       html: `<h2 id="ch-title">ROCADE</h2><p>A sliding-robot puzzle game in Unity and C#</p>` }) },
-  { name: "Study Notebook AI", cls: "t-study", art: `<path d="M52 84h150v140H52z" fill="#fffdf4"/><path d="M70 108h112M70 130h40M154 130h28M70 152h112M70 174h84" stroke="#b9cfd0" stroke-width="7"/>
-      <path d="M114 130h36" stroke="#0a7f8b" stroke-width="7"/><path d="M114 139h36" stroke="#0a7f8b" stroke-width="3"/><path d="M222 98h112v76H222v-32l-16-10 16-10z" fill="#ffd65c"/><path d="M240 120h76M240 137h76M240 154h46" stroke="#a87b12" stroke-width="7"/>` },
+  { id: "study", name: "Study Notebook AI", start: "Open", play: "https://study.thomasliu.dev", code: "https://github.com/Tofaluu/study-notebook-ai",
+    banner: el => new Study(el, { unit: unit(), tall: tall.matches }),
+    cls: "t-study", art: `<g class="opens"><path d="M52 84h134v140H52z" fill="#fdfdfb"/><path d="M68 107h70" stroke="#1b1f27" stroke-width="8"/><path d="M68 131h102M68 151h102M68 171h64" stroke="#c9cfcc" stroke-width="7"/></g>
+      <path d="M52 84h134v140H52z" fill="#fdfdfb"/><path d="M68 107h86" stroke="#1b1f27" stroke-width="8"/><path d="M68 131h102M68 151h26M148 151h22M68 171h102M68 191h64" stroke="#c9cfcc" stroke-width="7"/>
+      <path class="lit" d="M97 142h48v21H97z" fill="#126e61" fill-opacity=".25"/><path d="M101 151h40" stroke="#1b1f27" stroke-width="7"/><path d="M101 160h40" stroke="#126e61" stroke-width="3.500"/>` },
   { name: "Agent Factory", cls: "t-agent", art: [["#58d38c", 210], ["#ffc24d", 120], ["#58d38c", 168], ["#6fb6ff", 74]].map(([c, w], i) =>
       `<g transform="translate(60 ${86 + i * 27})"><circle cx="7" cy="7" r="7" fill="${c}"/><path d="M28 7h236" stroke="#fff" stroke-opacity=".13" stroke-width="12"/><path class="run" d="M28 7h${w}" stroke="${c}" stroke-width="12"/></g>`).join("") },
   { name: "VillageSim", cls: "t-village", art: `<circle cx="312" cy="66" r="17" fill="#ffe9bd"/><path d="M0 160q70-34 150-12t234-16v75H0z" fill="#46395c"/>
@@ -57,9 +60,9 @@ function buildGrid() {
     if (!tall.matches) { li.style.gridColumn = (i / 12 | 0) * 4 + i % 4 + 1; li.style.gridRow = (i % 12 / 4 | 0) + 1; }
     if (ch) {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "tile"; b.dataset.label = ch.name; b.setAttribute("aria-label", ch.name);
+      b.type = "button"; b.className = "tile"; const flat = !ch.tile; b.dataset.label = ch.name; b.setAttribute("aria-label", ch.name);
       if (!ch.id) { b.dataset.soon = ""; b.setAttribute("aria-label", ch.name + ", not built yet"); }
-      b.innerHTML = `<span class="art ${ch.id ? "" : "plain " + ch.cls}">${ch.id ? "" : (ch.art ? `<svg viewBox="0 0 384 207" aria-hidden="true">${ch.art}</svg>` : "") + (ch.html || `<span>${ch.name}</span>`)}</span>${frame}`;
+      b.innerHTML = `<span class="art ${flat ? "plain " + ch.cls : ""}">${!flat ? "" : (ch.art ? `<svg viewBox="0 0 384 207" aria-hidden="true">${ch.art}</svg>` : "") + (ch.html || `<span>${ch.name}</span>`)}</span>${frame}`;
       li.append(b); ch.el = b;
     } else { li.setAttribute("aria-hidden", "true"); li.innerHTML = `<span class="tile empty"><span class="art"></span>${frame}</span>`; }
     grid.append(li);
@@ -165,7 +168,7 @@ function fillBanner(ch) {
   shape();
   $("#banner").textContent = "";
   const el = $("#banner").appendChild(document.createElement("div"));
-  el.className = "rocade";
+  el.className = "fill";
   ch.show = ch.banner(el);
   if (!still.matches) ch.show.clear();
 }
@@ -188,6 +191,8 @@ function zoom(ch) {
   if (from) copy.querySelector("canvas").getContext("2d").drawImage(from, 0, 0);
   copy.style.cssText = `position:absolute;width:${t.width}px;height:${t.height}px`;
   cover.replaceChildren(copy);
+  const was = ch.el.getAnimations({ subtree: true }).filter(a => a.animationName);   // moving art carries on from where it was
+  copy.getAnimations({ subtree: true }).forEach((a, i) => { if (was[i]) { a.pause(); a.currentTime = was[i].currentTime; } });
   return [
     world.animate(W, o), world.animate([[0, 1], [.07, .95], [.37, .49], [.48, .25], [.56, .14], [.74, 0], [1, 0]].map(([offset, opacity]) => ({ offset, opacity })), o),
     cover.animate(V, o), cover.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .56 }, { opacity: 0 }], o),
@@ -200,12 +205,12 @@ function open(ch, instant) {
   hideTip(); if (!instant) sound("open");
   document.body.classList.add("away");
   world.inert = true;
-  $("#code").href = ch.code; $("#start").href = ch.play;
+  $("#code").href = ch.code; $("#start").href = ch.play; $("#start span").textContent = ch.start || "Play";
   channel.style.visibility = "hidden"; channel.hidden = false;    // built during the pause, so the zoom starts clean
   fillBanner(ch);
   setTimeout(() => {
     if (current !== ch) return;
-    ch.live.stop();
+    ch.live?.stop();
     channel.style.visibility = "";
     anims = zoom(ch);
     if (instant || still.matches) settle(ch); else anims[0].finished.then(() => current === ch && settle(ch), () => {});
@@ -226,7 +231,7 @@ async function close() {
   ch.show?.stop(); channel.hidden = true; cover.textContent = "";
   world.inert = false;
   document.body.classList.remove("away");
-  ch.live.play();
+  ch.live?.play();
   ch.el.focus({ preventScroll: true, focusVisible: byKey });
 }
 const go = ch => { if (!current && !anims.length) { history.pushState(null, "", "#" + ch.id); pushed = true; open(ch); } };

@@ -1,13 +1,16 @@
 @font-face{font-family:Menu;src:url(fonts/biz-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Menu;src:url(fonts/biz-700.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito.woff2) format("woff2");font-weight:600 900;font-display:swap}
+@font-face{font-family:NotebookSerif;src:url(fonts/notebook-serif-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:NotebookSans;src:url(fonts/notebook-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:NotebookSans;src:url(fonts/notebook-sans-600.woff2) format("woff2");font-weight:600;font-display:swap}
 
 /* --u is one pixel of the 1920 x 1080 picture everything was measured in. main.js sets --line to whole pixels,
    so the fine stripes never shimmer. */
 :root{
   --u:min(100vw/1920,100vh/1080);--line:9px;--blue:#27aeea;
   --cols:4;--tw:calc(384*var(--u));--th:calc(207*var(--u));--gx:calc(20.5*var(--u));--gy:calc(21*var(--u));
-  --bar:calc(297*var(--u));--ease-out:cubic-bezier(.23,1,.32,1);
+  --bar:calc(297*var(--u));--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
 }
 @supports (height:100svh){:root{--u:min(100vw/1920,100svh/1080)}}
 *{box-sizing:border-box}
@@ -51,7 +54,12 @@ g:nth-child(2n) .run{animation-duration:7s;animation-delay:-3s}
 @keyframes run{from{transform:scaleX(.55)}}
 .away .run{animation-play-state:paused}
 .plain::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 calc(var(--line)*.7),#ffffff12 calc(var(--line)*.7) var(--line))}
-.t-study{background:linear-gradient(120deg,#18a4a6,#07606f)}
+.t-study{background:linear-gradient(120deg,#2a9684,#0d4f46)}
+/* the page comes out from behind the answer, stays a while, and goes back */
+.opens{animation:opens 7s var(--ease-in-out) infinite both}.lit{animation:lit 7s linear infinite both}
+@keyframes opens{0%,22%{transform:none}32%,84%{transform:translateX(146px)}94%,100%{transform:none}}
+@keyframes lit{0%,14%{opacity:0}16%,96%{opacity:1}100%{opacity:0}}
+.away :is(.opens,.lit){animation-play-state:paused}
 .t-agent{background:linear-gradient(120deg,#5a6472,#1f2630)}
 .t-village{background:linear-gradient(#26396f,#8c5a78 62%,#e09a5c)}
 .t-track{background:linear-gradient(120deg,#2f9a4a,#0b4c22)}
@@ -137,7 +145,8 @@ g:nth-child(2n) .run{animation-duration:7s;animation-delay:-3s}
 .pill:active::after{opacity:.72;transition-duration:.03s}
 
 /* Rocade */
-.rocade{position:absolute;inset:0;background:#6c4322}
+.fill{position:absolute;inset:0}
+.rocade{background:#6c4322}
 .rocade canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .plaque{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#faedd1;font-family:Nunito,sans-serif;font-weight:700}
 .plaque h2,.plaque b{margin:0;font-weight:900;font-size:calc(204*var(--u));line-height:.95;letter-spacing:.035em;text-shadow:0 calc(.05*var(--c)) 0 #00000073}
@@ -145,6 +154,43 @@ g:nth-child(2n) .run{animation-duration:7s;animation-delay:-3s}
 #channel.in .plaque>*{opacity:1;transition-duration:.25s}
 .plaque p{font-size:calc(44*var(--u));line-height:1.25;margin-top:calc(22*var(--u));max-width:21em;text-wrap:balance}
 .art .plaque b{font-size:calc(37*var(--u))}
+
+/* Study Notebook AI: the cover on the left, pages coming out from under it. --i is a page's place in the row. */
+.study{overflow:hidden;background:linear-gradient(120deg,#2a9684,#17705f);font-family:NotebookSans,sans-serif;color:#1b1f27;
+  --cover:calc(584*var(--u));--step:calc(612*var(--u))}
+.study .cover{position:absolute;z-index:9;left:0;top:0;bottom:0;width:var(--cover);padding:0 calc(30*var(--u)) 0 calc(88*var(--u));display:flex;flex-direction:column;justify-content:center;
+  background:linear-gradient(90deg,#083a33 calc(52*var(--u)),#0000 0),linear-gradient(100deg,#0f5a4f,#0c4a41);color:#fdfdfb;box-shadow:0 0 calc(26*var(--u)) #0008}
+.study h2{margin:0;font:600 calc(107*var(--u))/.98 NotebookSerif,serif;letter-spacing:-.018em}
+.study .cover p{font-size:calc(40*var(--u));line-height:1.28;margin-top:calc(34*var(--u));text-wrap:pretty;color:#e3efeb}
+#channel .cover>*{opacity:0;transition:opacity .12s linear}
+#channel.in .cover>*{opacity:1;transition-duration:.25s}
+.desk{position:absolute;inset:0}
+.page{position:absolute;left:calc(var(--cover) + 32*var(--u));top:calc(44*var(--u));width:calc(566*var(--u));height:calc(800*var(--u));padding:calc(42*var(--u)) calc(42*var(--u));
+  background:#fdfdfb;border-radius:calc(16*var(--u));box-shadow:0 calc(5*var(--u)) calc(20*var(--u)) #04241f59;
+  transform:translateX(calc(var(--i)*var(--step)));transition:transform .7s var(--ease-in-out),visibility 0s}
+.page:nth-child(1){z-index:3}.page:nth-child(2){z-index:2}.page:nth-child(3){z-index:1}
+.page.shut{visibility:hidden;transition-delay:0s,.7s}
+.study.now *{transition:none!important}
+.page h3{margin:0 0 calc(26*var(--u));padding-bottom:calc(24*var(--u));border-bottom:max(1px,calc(2*var(--u))) solid #1b1f2724;font:600 calc(50*var(--u))/1.08 NotebookSerif,serif;letter-spacing:-.01em;text-wrap:balance}
+.page p{font-size:calc(38*var(--u));line-height:1.38;text-wrap:pretty}
+.page p+p{margin-top:calc(24*var(--u))}
+.page u{font-weight:600;white-space:nowrap;text-decoration:underline calc(3.5*var(--u)) #126e6199;text-underline-offset:.2em;border-radius:calc(6*var(--u));transition:background-color .15s,box-shadow .15s}
+.page u.at{background:#126e6140;box-shadow:0 0 0 calc(5*var(--u)) #126e6140}
+/* writing appears from the top down, as in the app */
+@property --edge{syntax:"<percentage>";inherits:false;initial-value:200%}
+.page>div{mask-image:linear-gradient(#000 calc(var(--edge) - 40%),#0000 var(--edge))}
+.write>div{animation:write 1.3s .3s cubic-bezier(.4,.5,.6,1) backwards}
+@keyframes write{from{--edge:0%}to{--edge:140%}}
+.card{position:absolute;z-index:10;width:calc(500*var(--u));padding:calc(28*var(--u)) calc(32*var(--u)) calc(32*var(--u));background:#fdfdfb;border-radius:calc(20*var(--u));
+  box-shadow:0 0 0 max(1px,calc(2*var(--u))) #1b1f271f,0 calc(14*var(--u)) calc(46*var(--u)) #0000004d;opacity:0;visibility:hidden;transform:scale(.95);transition:opacity .15s,transform .15s var(--ease-out),visibility 0s .15s}
+.card.show{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.card b{display:block;font:600 calc(42*var(--u))/1.15 NotebookSerif,serif}
+.card b::first-letter{text-transform:uppercase}
+.card p{font-size:calc(34*var(--u));line-height:1.34;margin:calc(8*var(--u)) 0 calc(22*var(--u))}
+.card span{display:inline-block;padding:calc(12*var(--u)) calc(26*var(--u));border-radius:calc(14*var(--u));background:#126e61;color:#fff;font-weight:600;font-size:calc(32*var(--u))}
+.dot{position:absolute;z-index:11;left:calc(-24*var(--u));top:calc(-24*var(--u));width:calc(48*var(--u));height:calc(48*var(--u));opacity:0;transition:transform .55s var(--ease-in-out),opacity .2s}
+.dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1b1f2773;border:calc(4*var(--u)) solid #fffc;transition:transform .12s var(--ease-out)}
+.dot.show{opacity:1}.dot.down::before{transform:scale(.68)}
 
 /* ---------- phones and tall windows: two columns, one page ---------- */
 @media (max-aspect-ratio:1/1){
@@ -164,11 +210,17 @@ g:nth-child(2n) .run{animation-duration:7s;animation-delay:-3s}
   #sound{left:calc(50% - 44*var(--u));top:calc(236*var(--u));width:calc(92*var(--u));height:calc(92*var(--u))}
   #strip{gap:calc(18*var(--u))}
   .pill{width:calc(240*var(--u));height:calc(132*var(--u));font-size:calc(56*var(--u))}
+  .study{--cover:calc(330*var(--u));--step:calc((var(--ph) + 40)*var(--u))}
+  .study .cover{right:0;bottom:auto;width:auto;height:var(--cover);padding:calc(24*var(--u)) calc(64*var(--u)) 0 calc(94*var(--u))}
+  .study h2{font-size:calc(80*var(--u))}
+  .study .cover p{margin-top:calc(18*var(--u));font-size:calc(39*var(--u))}
+  .page{left:calc(48*var(--u));right:calc(48*var(--u));width:auto;top:calc(var(--cover) + 40*var(--u));height:calc(var(--ph)*var(--u));transform:translateY(calc(var(--i)*var(--step)))}
   .plaque h2{font-size:calc(100*var(--u))}
   .plaque p{font-size:calc(43*var(--u));padding:0 calc(20*var(--u))}
 }
 
 @media (prefers-reduced-motion:reduce){
   #pages,.arrow,.round,.pill,#sound{transition:none}
-  .arrow svg,.empty .art::before,.colon,.run{animation:none}
+  .arrow svg,.empty .art::before,.colon,.run,.opens,.lit{animation:none}
+  .opens{transform:translateX(146px)}
 }
