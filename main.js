@@ -15,7 +15,7 @@ const CHANNELS = [
     cls: "t-study", art: `<g class="opens"><path d="M52 84h134v140H52z" fill="#fdfdfb"/><path d="M68 107h70" stroke="#1b1f27" stroke-width="8"/><path d="M68 131h102M68 151h102M68 171h64" stroke="#c9cfcc" stroke-width="7"/></g>
       <path d="M52 84h134v140H52z" fill="#fdfdfb"/><path d="M68 107h86" stroke="#1b1f27" stroke-width="8"/><path d="M68 131h102M68 151h26M148 151h22M68 171h102M68 191h64" stroke="#c9cfcc" stroke-width="7"/>
       <path class="lit" d="M97 142h48v21H97z" fill="#126e61" fill-opacity=".25"/><path d="M101 151h40" stroke="#1b1f27" stroke-width="7"/><path d="M101 160h40" stroke="#126e61" stroke-width="3.500"/>` },
-  { id: "agents", name: "Agent Factory", start: "Demo", play: "https://tofaluu.github.io/Agent-Factory/", code: "https://github.com/Tofaluu/Agent-Factory",
+  { id: "agents", name: "Agent Factory", start: "Demo", play: "https://tofaluu.github.io/agent-factory/", code: "https://github.com/Tofaluu/agent-factory",
     banner: el => new AgentFactory(el, { unit: unit(), tall: tall.matches }),
     cls: "t-agent", art: [[60, 324, "tbrtbtrtbt"], [92, 232, "btrbtb"], [60, 296, "rtbtrbtbr"], [92, 324, "tbtrbtr"]].map(([x, end, kinds], i) => {
       const w = (end - x) / kinds.length, c = { t: "#5590cc", b: "#aba232", r: "#bd5210" };
