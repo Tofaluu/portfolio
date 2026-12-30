@@ -201,6 +201,13 @@ p,ul{margin:0;padding:0;list-style:none}
 .dot::before{content:"";position:absolute;inset:0;border-radius:50%;background:#1b1f2773;border:calc(4*var(--u)) solid #fffc;transition:transform .12s var(--ease-out)}
 .dot.show{opacity:1}.dot.down::before{transform:scale(.68)}
 
+/* the start, as on the Wii: black, then the whole menu brightens evenly in 20 frames. Fades by itself if the script never runs. */
+body::after{content:"";position:fixed;inset:0;z-index:99;background:#000;opacity:.999;pointer-events:none;animation:late .333s linear 2s both}
+body.lit-up::after{animation:start .333s linear .08s both}
+@keyframes late{from{opacity:.999}to{opacity:0}}
+@keyframes start{from{opacity:.999}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){body::after{display:none}}
+
 /* the three films share this frame: words on the left, the app on the right */
 .film{overflow:hidden;--cover:calc(600*var(--u))}
 .film .body{position:absolute;left:calc(var(--cover) + 40*var(--u));right:calc(76*var(--u));top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}

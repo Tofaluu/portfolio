@@ -296,4 +296,12 @@ $("#sound").setAttribute("aria-label", "Sound");
 }
 
 layout(); buildGrid(); tick();
+// Fade in from black once the lettering is there, or after 0.4 s if it is slow.
+Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 400))]).then(() => {
+  if (getComputedStyle(document.body, "::after").opacity < .99) return;    // very slow page: the style sheet has already faded it in
+  // A browser that has just started stalls once on its first frames. Wait for five steady ones, so that happens in the dark.
+  let last = performance.now(), good = 0; const end = last + 1000;
+  const look = now => { good = now - last < 34 ? good + 1 : 0; last = now; if (good > 4 || now > end) document.body.classList.add("lit-up"); else requestAnimationFrame(look); };
+  requestAnimationFrame(look);
+});
 { const ch = CHANNELS.find(c => c.id && "#" + c.id === location.hash); if (ch) open(ch, true); }
