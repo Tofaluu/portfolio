@@ -109,15 +109,9 @@ p,ul{margin:0;padding:0;list-style:none}
 #github svg{width:calc(74*var(--u));fill:none;stroke:currentColor;stroke-width:3;margin-bottom:calc(2*var(--u))}
 #contact{right:calc(84*var(--u))}
 #contact svg{width:calc(98*var(--u));fill:currentColor}
-#sound{position:absolute;left:calc(330*var(--u));top:calc(124*var(--u));width:calc(78*var(--u));height:calc(78*var(--u));border-radius:calc(10*var(--u));
-  border:calc(4*var(--u)) solid var(--blue);background:linear-gradient(#fff,#e4e8ee);outline:0;transition:transform .14s var(--ease-out),box-shadow .14s}
-#sound svg{display:block;width:100%;height:100%;fill:none;stroke:#8b8b90;stroke-width:3;stroke-linecap:round}
-#sound .spk{fill:#8b8b90;stroke-linejoin:round}
-#sound[aria-pressed=false] .on,#sound[aria-pressed=true] .off{display:none}
-#sound[aria-pressed=true] svg{stroke:var(--blue)}
-.round:focus-visible,#sound:focus-visible,.pill:focus-visible{box-shadow:0 0 0 calc(9*var(--u)) #45bdee99}
-@media (hover:hover){.round:hover,#sound:hover{transform:scale(1.08)}}
-.round:active,#sound:active{transform:scale(1)}
+.round:focus-visible,.pill:focus-visible{box-shadow:0 0 0 calc(9*var(--u)) #45bdee99}
+@media (hover:hover){.round:hover{transform:scale(1.08)}}
+.round:active{transform:scale(1)}
 
 .arrow{position:absolute;z-index:3;width:calc(110*var(--u));height:calc(160*var(--u));top:calc((100% - var(--bar) - 663*var(--u))*.77 + 242*var(--u));
   display:grid;place-items:center;outline:0;transition:transform .16s cubic-bezier(.45,0,.4,1)}
@@ -304,8 +298,7 @@ body.lit-up::after{animation:start .333s linear .08s both}
   #name{font-size:calc(52*var(--u))}
   .round{top:calc(142*var(--u))}
   #github{left:calc(40*var(--u))}#contact{right:calc(40*var(--u))}
-  #date{top:calc(146*var(--u));font-size:calc(60*var(--u))}
-  #sound{left:calc(50% - 44*var(--u));top:calc(236*var(--u));width:calc(92*var(--u));height:calc(92*var(--u))}
+  #date{top:calc(200*var(--u));font-size:calc(60*var(--u))}
   #strip{gap:calc(18*var(--u))}
   .pill{width:calc(240*var(--u));height:calc(132*var(--u));font-size:calc(56*var(--u))}
   .study{--cover:calc(330*var(--u));--step:calc((var(--ph) + 40)*var(--u))}
@@ -348,7 +341,7 @@ body.lit-up::after{animation:start .333s linear .08s both}
 }
 
 @media (prefers-reduced-motion:reduce){
-  #pages,.arrow,.round,.pill,#sound{transition:none}
+  #pages,.arrow,.round,.pill{transition:none}
   .arrow svg,.empty .art::before,.colon,.run,.opens,.lit,.dusk,.draw{animation:none}
   .plain .run{transform:translateX(270px)}.dusk{opacity:0}.draw{stroke-dasharray:none}
   .opens{transform:translateX(146px)}

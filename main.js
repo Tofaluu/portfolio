@@ -115,8 +115,8 @@ function turn(to) {
   pages.style.transform = page ? `translateX(calc(${-1618 * page} * var(--u)))` : "";
   $("#prev").hidden = page === 0; $("#next").hidden = page === 1;
 }
-$("#next").onclick = () => { sound("page"); turn(1); $("#prev").focus({ preventScroll: true }); };
-$("#prev").onclick = () => { sound("page"); turn(0); $("#next").focus({ preventScroll: true }); };
+$("#next").onclick = () => { turn(1); $("#prev").focus({ preventScroll: true }); };
+$("#prev").onclick = () => { turn(0); $("#next").focus({ preventScroll: true }); };
 
 /* ---------- clock ---------- */
 const SEG = { a: "M8 0h32l4 4-7 7H11L4 4z", b: "M46 6l3 3v24l-4 5-6-5V13z", c: "M46 78l3-3V50l-4-5-6 5v21z", d: "M8 84h32l4-4-7-7H11l-7 7z",
@@ -159,10 +159,10 @@ const labelled = e => e.target.closest?.("[data-label]");
 world.addEventListener("pointerover", e => {
   const el = labelled(e);
   if (e.pointerType === "touch" || el === labelled({ target: e.relatedTarget || world })) return;
-  if (el) { sound("hover"); showTip(el); } else hideTip();
+  if (el) showTip(el); else hideTip();
 });
 world.addEventListener("pointerleave", hideTip);
-world.addEventListener("focusin", e => { const el = labelled(e); if (el?.matches(":focus-visible")) { sound("hover"); showTip(el); } });
+world.addEventListener("focusin", e => { const el = labelled(e); if (el?.matches(":focus-visible")) showTip(el); });
 world.addEventListener("focusout", hideTip);
 
 /* ---------- opening and closing a channel ---------- */
@@ -207,7 +207,7 @@ function zoom(ch) {
 function open(ch, instant) {
   if (current) return;
   current = ch;
-  hideTip(); if (!instant) sound("open");
+  hideTip();
   document.body.classList.add("away");
   world.inert = true;
   $("#code").href = ch.code; $("#start").hidden = !ch.play; if (ch.play) $("#start").href = ch.play; $("#start span").textContent = ch.start || "Play";
@@ -226,7 +226,7 @@ function open(ch, instant) {
 async function close() {
   if (!current) return;
   const ch = current, run = anims;
-  current = null; sound("back");
+  current = null;
   channel.classList.remove("in");
   run.forEach(a => a.reverse());
   await Promise.all(run.map(a => a.finished)).catch(() => {});
@@ -247,7 +247,7 @@ $("#menu").onclick = leave;
 world.addEventListener("click", e => {
   const el = labelled(e); if (!el) return;
   const ch = CHANNELS.find(c => c.el === el);
-  if (ch?.id) go(ch); else if (el.dataset.soon !== undefined) { sound("page"); showTip(el, 0); }
+  if (ch?.id) go(ch); else if (el.dataset.soon !== undefined) showTip(el, 0);
 });
 
 /* ---------- keyboard: Tab, Enter and Escape, plus arrow keys on the grid ---------- */
@@ -265,28 +265,6 @@ addEventListener("keydown", e => {
   const i = CHANNELS.findIndex(c => c.el === document.activeElement), next = CHANNELS[i < 0 ? 0 : i + d];
   if (next) { e.preventDefault(); next.el.focus(); }
 });
-
-/* ---------- sounds: made here with oscillators, off until asked for ---------- */
-let audio = null, loud = false;
-function note(f, at, len, vol, to = f) {
-  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
-  o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
-}
-function sound(k) {
-  if (!loud) return;
-  if (k === "hover") note(1240, 0, .06, .05, 1180);
-  if (k === "page") note(520, 0, .12, .07, 760);
-  if (k === "open") [392, 587, 784, 1175].forEach((f, i) => note(f, i * .055, .34, .07));
-  if (k === "back") [784, 587, 392].forEach((f, i) => note(f, i * .055, .26, .06));
-}
-$("#sound").onclick = e => {
-  loud = !loud; audio ??= new AudioContext(); audio.resume();
-  const b = e.currentTarget; b.setAttribute("aria-pressed", loud); b.dataset.label = "Sound: " + (loud ? "on" : "off"); b.setAttribute("aria-label", "Sound");
-  sound("open"); showTip(b, 0);
-};
-$("#sound").setAttribute("aria-label", "Sound");
 
 /* ---------- hand cursor ---------- */
 {
